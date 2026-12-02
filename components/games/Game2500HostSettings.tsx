@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useState, type Ref } from "react";
+import { forwardRef, useCallback, useId, useImperativeHandle, useState, type Ref } from "react";
 
 const FIELD =
     "min-h-12 w-full rounded-2xl border border-white/15 bg-black/25 px-4 text-base text-[var(--game-text)] outline-none transition focus:border-[var(--game-accent)] focus:ring-2 focus:ring-[var(--game-accent)]/30";
@@ -62,11 +62,13 @@ export const TargetScoreEditor = forwardRef<
     }
 >(function TargetScoreEditor({ savedValue, onSave, savingExternal }, ref) {
     const [draft, setDraft] = useState(String(savedValue));
+    const [previousSavedValue, setPreviousSavedValue] = useState(savedValue);
     const [note, setNote] = useState<"idle" | "saving" | "saved">("idle");
 
-    useEffect(() => {
+    if (previousSavedValue !== savedValue) {
+        setPreviousSavedValue(savedValue);
         setDraft(String(savedValue));
-    }, [savedValue]);
+    }
 
     const persist = useCallback(async () => {
         const ts = Number(draft);

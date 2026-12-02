@@ -219,11 +219,7 @@ function GameRoomInner({
     saving: boolean;
     qc: QueryClient;
 }) {
-    const [standingsVisible, setStandingsVisible] = useState(false);
-
-    useEffect(() => {
-        setStandingsVisible(readShowStandings());
-    }, []);
+    const [standingsVisible, setStandingsVisible] = useState(readShowStandings);
 
     return (
         <div className="flex min-h-0 flex-1 flex-col gap-6 px-[max(1rem,env(safe-area-inset-left))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(0.75rem,env(safe-area-inset-top))] sm:gap-8 sm:p-8">
@@ -272,7 +268,7 @@ function GameRoomInner({
                 </div>
             ) : null}
 
-            <GameRoomChrome game={game} onSaveSettings={onSaveSettings} saving={saving} />
+            <GameRoomChrome key={game.status} game={game} onSaveSettings={onSaveSettings} saving={saving} />
 
             {game.status === "done" ? (
                 <div className="rounded-2xl border border-white/10 bg-[var(--game-surface-2)] p-5 text-[var(--game-text)] shadow-[var(--game-shadow)] sm:rounded-[var(--game-radius)]">
@@ -590,11 +586,6 @@ function GameRoomChrome({
     const infoPanelId = useId();
     const settingsPanelId = useId();
     const showHostSettings = compact && game.type === "2500" && game.youAreHost;
-
-    useEffect(() => {
-        setInfoOpen(false);
-        setSettingsOpen(false);
-    }, [game.status]);
 
     useEffect(() => {
         if ((!infoOpen && !settingsOpen) || !compact) return;
@@ -1060,10 +1051,12 @@ function RoundPanel({
     const mine = current?.scores.find((s) => s.playerId === stored?.playerId);
     const formKey = `${game.currentRound}-${stored?.playerId ?? "x"}-${mine ? "m" : "e"}`;
     const [wizardStep, setWizardStep] = useState(0);
+    const [previousFormKey, setPreviousFormKey] = useState(formKey);
 
-    useEffect(() => {
+    if (previousFormKey !== formKey) {
+        setPreviousFormKey(formKey);
         setWizardStep(0);
-    }, [formKey]);
+    }
 
     const reviewStep = Boolean(stored && wizardStep === 2);
     /** 2500 uses Game2500RoundPanel (no wizard steps); avoid a clipped scroll area so play UI is fully visible. */

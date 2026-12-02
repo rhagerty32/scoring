@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState, useCallback, useEffect } from "react";
+import { useMemo, useState, useCallback } from "react";
 import { applyRankToggle, applyWentOutToggle, RANKS_2500, WENT_OUT_BONUS, type ScoreTapMeta } from "@/lib/games/game2500";
 import { playerColorMapFromStandings } from "@/lib/client/playerColors";
 import { readHostToken } from "@/lib/client/storage";
@@ -74,12 +74,10 @@ export function Game2500RoundPanel({
     const youAreHost = game.youAreHost;
     const wildRank = current?.wildRank ?? null;
     const wildUnset = wildRank == null;
+    if (wildUnset && editingWild) setEditingWild(false);
+
     const showWildPicker = phase === "playing" && youAreHost && (wildUnset || editingWild);
     const showWildWaiting = phase === "playing" && !youAreHost && wildUnset;
-
-    useEffect(() => {
-        if (wildUnset) setEditingWild(false);
-    }, [wildUnset, game.currentRound]);
 
     const playStateMutation = useMutation<void, Error, PlayStatePatch, PlayStateCtx>({
         mutationFn: async (patch: PlayStatePatch) => {
@@ -627,14 +625,13 @@ function Game2500ScoringForm({
     const [tape, setTape] = useState<TapeEntry[]>([]);
     const [saving, setSaving] = useState(false);
 
-    const savedScoreRevision = useMemo(
-        () => [mine?.total ?? null, mine?.scoreMeta ? JSON.stringify(mine.scoreMeta) : null] as const,
-        [mine?.total, mine?.scoreMeta],
-    );
+    const savedScoreRevision = JSON.stringify([mine?.total ?? null, mine?.scoreMeta ?? null]);
+    const [previousScoreRevision, setPreviousScoreRevision] = useState(savedScoreRevision);
 
-    useEffect(() => {
+    if (previousScoreRevision !== savedScoreRevision) {
+        setPreviousScoreRevision(savedScoreRevision);
         setTape([]);
-    }, [savedScoreRevision]);
+    }
 
     const tapsBase = useMemo<ScoreTapMeta>(
         () => (mine?.scoreMeta ? { ...emptyTaps, ...mine.scoreMeta } : { ...emptyTaps }),

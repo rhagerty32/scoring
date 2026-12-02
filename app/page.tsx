@@ -38,12 +38,13 @@ export default function Home() {
 
   const CREATE_STEPS = createWizardSteps(gameType);
 
-  useEffect(() => {
-    if (gameType === "2500") {
+  const changeGameType = (next: GameTypeId) => {
+    setGameType(next);
+    if (next === "2500") {
       setTargetScore("2500");
       setRoundWinBonus("0");
       setShowPlayedCards(true);
-    } else if (gameType === "hand-and-foot") {
+    } else if (next === "hand-and-foot") {
       setTargetScore("0");
       setRoundWinBonus("0");
     } else {
@@ -51,7 +52,7 @@ export default function Home() {
       setRoundWinBonus("10");
     }
     setStep(0);
-  }, [gameType]);
+  };
 
   const selectRef = useRef<HTMLSelectElement>(null);
   const targetRef = useRef<HTMLInputElement>(null);
@@ -194,7 +195,7 @@ export default function Home() {
                     ref={selectRef}
                     className={`${field} mt-2`}
                     value={gameType}
-                    onChange={(e) => setGameType(e.target.value as GameTypeId)}
+                    onChange={(e) => changeGameType(e.target.value as GameTypeId)}
                     onKeyDown={onInputEnter}
                   >
                     {GAME_REGISTRY.map((g) => (
