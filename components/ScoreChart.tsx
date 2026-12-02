@@ -46,7 +46,7 @@ export function ScoreChart({ game }: { game: PublicGamePayload }) {
       }
     }
     return Math.ceil(max * 1.06);
-  }, [points, keys, game.targetScore]);
+  }, [points, keys, game.targetScore, game.type]);
 
   if (points.length === 0) {
     return (
